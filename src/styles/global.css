@@ -393,3 +393,130 @@ main {
 
 .button--ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
 .button--ghost:hover { border-color: var(--matcha); }
+
+/* Kind: an icon and a word, tinted per kind. Same tooltip mechanism as the runtimes. */
+.card__meta,
+.plugin__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.kind {
+  --kind: var(--matcha);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--kind) 40%, transparent);
+  background: color-mix(in srgb, var(--kind) 12%, transparent);
+  color: var(--kind);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.kind--plugin { --kind: var(--violet); }
+.kind--provider { --kind: var(--matcha); }
+.kind--step { --kind: #e0a458; }
+
+.kind--lg {
+  font-size: 0.85rem;
+  padding: 5px 12px 5px 10px;
+}
+
+.kind--lg svg {
+  width: 18px;
+  height: 18px;
+}
+
+.kind[data-tip]:hover::after,
+.kind[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 2;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.filter input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filter:has(input:checked) {
+  border-color: var(--matcha);
+  color: var(--ink);
+}
+
+.filter:has(input:focus-visible) {
+  outline: 2px solid var(--matcha);
+  outline-offset: 2px;
+}
+
+.filter > span:last-child {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* The filter itself: hide the cards of the other kinds. */
+.section:has(.filters input[value='plugin']:checked) .card:not([data-kind='plugin']),
+.section:has(.filters input[value='provider']:checked) .card:not([data-kind='provider']),
+.section:has(.filters input[value='step']:checked) .card:not([data-kind='step']) {
+  display: none;
+}
+
+.use {
+  color: var(--dim);
+  line-height: 1.65;
+  max-width: 70ch;
+}
+
+.use code {
+  font-family: var(--font-mono);
+  color: var(--matcha);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

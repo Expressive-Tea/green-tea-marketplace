@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PluginCard from '../components/PluginCard.astro';
+import Kind from '../components/Kind.astro';
+import { KINDS } from '../kinds';
 import Hero from '../components/sections/Hero.astro';
 import WhatIsAPlugin from '../components/sections/WhatIsAPlugin.astro';
 import WhyHere from '../components/sections/WhyHere.astro';
@@ -22,10 +24,13 @@ const plugins = (await getCollection('plugins'))
     jsr: data.jsr,
     version: data.version,
     runtimes: data.runtimes,
+    kind: data.kind,
     // An internal plugin could be listed on npm alone and still be ours, so check both fields.
     internal: (data.jsr ?? data.npm ?? '').startsWith('@green-tea/'),
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
+
+const count = (kind: string) => plugins.filter((plugin) => plugin.kind === kind).length;
 ---
 
 <html lang="en">
@@ -46,8 +51,24 @@ const plugins = (await getCollection('plugins'))
 
       <section class="section wrap" id="plugins">
         <p class="kicker">The listing</p>
-        <h2>Official plugins, and room for yours</h2>
-        <p class="section__lead">Three to start. The version and runtimes on each card come straight from the registry.</p>
+        <h2>Official packages, and room for yours</h2>
+        <p class="section__lead">
+          Plugins, providers and steps. The kind is on every card; the version and the runtimes come straight from
+          the registry.
+        </p>
+        {/* Radios and :has() filter the grid with no script; with CSS off, every card still shows. */}
+        <fieldset class="filters">
+          <legend class="sr-only">Show</legend>
+          <label class="filter"><input type="radio" name="kind" value="all" checked /> All <span>{plugins.length}</span></label>
+          {
+            KINDS.map((kind) => (
+              <label class="filter">
+                <input type="radio" name="kind" value={kind} />
+                <Kind kind={kind} /> <span>{count(kind)}</span>
+              </label>
+            ))
+          }
+        </fieldset>
         <div class="grid">
           {plugins.map((plugin) => <PluginCard {...plugin} />)}
         </div>

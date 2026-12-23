@@ -158,6 +158,17 @@ export function declaredRuntimes({ engines, runtimeCompat }) {
 }
 
 /**
+ * The `@green-tea/core` range a package declares, from whichever registry answered: JSR's dependency
+ * list, or npm's dev/peer maps. `undefined` when it declares none, and the page then says nothing
+ * rather than guessing.
+ */
+export function coreRange({ jsrDependencies, npm }) {
+  const fromJsr = jsrDependencies?.find((dep) => dep.name === '@green-tea/core')?.constraint;
+
+  return fromJsr ?? npm?.peerDependencies?.['@green-tea/core'] ?? npm?.devDependencies?.['@green-tea/core'];
+}
+
+/**
  * Everything a card and a plugin page need, live.
  *
  * Under `CI` a registry that does not answer throws and fails the build, which is the rule that
@@ -187,6 +198,7 @@ export async function readEntry(entry) {
       // including on `@green-tea/core` itself — so it wins when both exist.
       runtimes: declaredRuntimes({ engines: npm?.engines, runtimeCompat: jsr?.runtimeCompat }),
       readme: from.info.readme,
+      core: coreRange({ jsrDependencies: jsr?.dependencies, npm }),
       // Where the README's relative links point: the files of this exact published version.
       readmeBase:
         from.registry === 'jsr'

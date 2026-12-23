@@ -1,0 +1,6 @@
+# Staged: the loader skips files that start with "_". Rename to typeorm.yaml once @green-tea/typeorm is on JSR,
+# or the CI build fails on a package the registry does not know.
+kind: provider
+jsr: "@green-tea/typeorm"
+repo: https://github.com/Expressive-Tea/green-tea-plugins
+description: "Provider base classes for a TypeORM DataSource and its repositories, opened at boot and closed with the app."

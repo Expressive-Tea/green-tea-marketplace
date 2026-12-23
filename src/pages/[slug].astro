@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Runtimes from '../components/Runtimes.astro';
+import Kind from '../components/Kind.astro';
+import { KIND_INFO } from '../kinds';
 import '../styles/global.css';
 
 export async function getStaticPaths() {
@@ -37,13 +39,21 @@ const registryUrl = data.registry === 'jsr' ? `https://jsr.io/${data.pkg}` : `ht
         <p class="plugin__back"><a href="/plugins/">&larr; All plugins</a></p>
         <h1>{data.pkg} <span class="version">{data.version}</span></h1>
         <p>{data.description}</p>
-        <Runtimes runtimes={data.runtimes} internal={internal} />
+        <div class="plugin__meta">
+          <Kind kind={data.kind} size="lg" />
+          <Runtimes runtimes={data.runtimes} internal={internal} />
+        </div>
 
         <div class="install">
           <code>{install}</code>
           <button type="button" class="button" data-copy={install} aria-live="polite">Copy</button>
         </div>
-        <p class="requires">Needs <code>@green-tea/core@26.9.0-beta.2</code> or newer.</p>
+        {data.core && (
+          <p class="requires">
+            Declares <code>@green-tea/core@{data.core}</code>.
+          </p>
+        )}
+        <p class="use"><strong>{KIND_INFO[data.kind].label}.</strong> <Fragment set:html={KIND_INFO[data.kind].use} /></p>
 
         <p class="links">
           <a href={registryUrl}>{data.registry === 'jsr' ? 'JSR' : 'npm'}</a>

@@ -14,35 +14,45 @@
 // write "no need to register X first".
 const points = [
   {
-    title: 'One object',
-    body: '<code>{ name, mount }</code>. No base class to extend and no lifecycle to learn. <code>mount</code> gets <code>bus.on</code>, <code>scope.add</code> and <code>onShutdown</code>, and that is the whole API.',
+    kind: 'plugin',
+    title: 'Plugin',
+    body: '<code>{ name, mount }</code>, passed to <code>createApp({ plugins })</code>. <code>mount</code> gets <code>bus.on</code>, <code>scope.add</code> and <code>onShutdown</code>, and that is the whole API. For what has to watch the lifecycle bus, like metrics or tracing.',
   },
   {
-    title: 'Core as types only',
-    body: 'Plugins import <code>@green-tea/core</code> with <code>import type</code> and keep it out of <code>dependencies</code>, and review checks for it. So installing one does not pull in a second copy of core.',
+    kind: 'provider',
+    title: 'Provider',
+    body: 'A base class you extend, with your own <code>@Provider</code> on the subclass. It is built once at boot, so a bad configuration fails the deploy, and <code>dispose()</code> runs when the app closes. A database or a config object.',
   },
   {
-    title: 'The graph picks the order',
-    body: 'Say what your plugin needs and what it provides, and green-tea works out where it runs.',
+    kind: 'step',
+    title: 'Step',
+    body: 'A base class you extend, with your own <code>@Step</code> on the subclass. It runs per request, and only for the routes whose handlers ask for what it provides. An idempotency key or a lookup.',
   },
-];
+] as const;
+import Kind from '../Kind.astro';
 ---
 
 <section class="section wrap">
   <p class="kicker">The idea</p>
-  <h2>What's a plugin, and why write one?</h2>
+  <h2>Three kinds of package</h2>
 
   <div class="points">
     {
       points.map((point, i) => (
         <article class="point">
           <span class="point__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3>{point.title}</h3>
+          <h3><Kind kind={point.kind} size="lg" /></h3>
           <p set:html={point.body} />
         </article>
       ))
     }
   </div>
+
+  <p class="points__note">
+    All three import <code>@green-tea/core</code> as types only, so installing one never pulls in a second copy of
+    core. And all three say what they need and what they provide; green-tea works out where they run. The package
+    never applies a decorator itself, which is why you can override anything it does.
+  </p>
 </section>
 
 <style>
@@ -76,6 +86,14 @@ const points = [
     line-height: 1.65;
   }
 
+  .points__note {
+    margin: 24px 0 0;
+    max-width: 75ch;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+
+  .points__note code,
   .point :global(code) {
     font-family: var(--font-mono);
     font-size: 0.88em;
