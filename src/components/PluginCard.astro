@@ -1,5 +1,7 @@
 ---
+import Kind from './Kind.astro';
 import Runtimes from './Runtimes.astro';
+import type { Kind as KindName } from '../kinds';
 
 interface Props {
   slug: string;
@@ -11,16 +13,20 @@ interface Props {
   jsr?: string;
   runtimes: string[];
   internal: boolean;
+  kind: KindName;
 }
 
-const { slug, name, description, repo, version, npm, jsr, runtimes, internal } = Astro.props;
+const { slug, name, description, repo, version, npm, jsr, runtimes, internal, kind } = Astro.props;
 ---
 
-<article class="card">
+<article class="card" data-kind={kind}>
   <span class="version">{version}</span>
   <h2><a class="card__link" href={`/plugins/${slug}/`}>{name}</a></h2>
 
-  <Runtimes runtimes={runtimes} internal={internal} />
+  <div class="card__meta">
+    <Kind kind={kind} />
+    <Runtimes runtimes={runtimes} internal={internal} />
+  </div>
 
   <p>{description}</p>
 

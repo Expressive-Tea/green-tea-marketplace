@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isEsmOnly, byNewest, npmReadme, publishedVersions } from './registry.mjs';
+import { isEsmOnly, byNewest, coreRange, npmReadme, publishedVersions } from './registry.mjs';
 import { cleanReadme } from './readme.mjs';
 
 test('isEsmOnly: type module with ESM exports passes', () => {
@@ -96,4 +96,12 @@ test('cleanReadme: <source srcset> points at the published version, descriptors 
 
 test('publishedVersions: yanked JSR versions are not listed', () => {
   assert.deepEqual(publishedVersions([{ version: '1.0.0', yanked: false }, { version: '1.0.1', yanked: true }]), ['1.0.0']);
+});
+
+test('coreRange: JSR dependencies first, then npm peer, then dev', () => {
+  const jsrDependencies = [{ kind: 'npm', name: '@green-tea/core', constraint: '^26.11.0-rc.3' }, { name: 'jose', constraint: '^6' }];
+  assert.equal(coreRange({ jsrDependencies }), '^26.11.0-rc.3');
+  assert.equal(coreRange({ npm: { peerDependencies: { '@green-tea/core': '>=26.9.0' }, devDependencies: { '@green-tea/core': '26.9.0' } } }), '>=26.9.0');
+  assert.equal(coreRange({ npm: { devDependencies: { '@green-tea/core': '26.9.0' } } }), '26.9.0');
+  assert.equal(coreRange({ jsrDependencies: [{ name: 'jose' }] }), undefined);
 });

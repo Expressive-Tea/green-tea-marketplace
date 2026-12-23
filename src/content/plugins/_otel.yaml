@@ -1,0 +1,6 @@
+# Staged: the loader skips files that start with "_". Rename to otel.yaml once @green-tea/otel is on JSR,
+# or the CI build fails on a package the registry does not know.
+kind: plugin
+jsr: "@green-tea/otel"
+repo: https://github.com/Expressive-Tea/green-tea-plugins
+description: "Turns green-tea's lifecycle events into OpenTelemetry spans: one per request, one per step, one per mesh call."

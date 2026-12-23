@@ -1,0 +1,20 @@
+---
+// What kind of package an entry is, as an icon and a word. The icons are drawn here, as strokes in
+// `currentColor`: they are our own marks, unlike the runtime logos, which are the vendors'.
+import { KIND_INFO, type Kind } from '../kinds';
+
+interface Props {
+  kind: Kind;
+  size?: 'sm' | 'lg';
+}
+
+const { kind, size = 'sm' } = Astro.props;
+const info = KIND_INFO[kind];
+---
+
+<span class={`kind kind--${kind} kind--${size}`} data-tip={info.short} tabindex="0">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d={info.icon} />
+  </svg>
+  <span>{info.label}</span>
+</span>

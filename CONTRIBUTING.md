@@ -25,6 +25,7 @@ Runtimes table the review asks for in its README.
 Add one file, `src/content/plugins/<name>.yaml`:
 
 ```yaml
+kind: plugin                              # or provider, or step
 jsr: "@your-scope/green-tea-your-plugin"   # or npm: green-tea-your-plugin
 repo: https://github.com/you/green-tea-your-plugin
 description: "One sentence, 20 to 200 characters."
@@ -39,8 +40,13 @@ the registry, so your entry can't go stale.
 The build checks two things on its own: the package exists on the registry you named, and an npm
 package is ESM only. A package that fails either one is not listed.
 
-A person checks the rest. The package has to be a factory returning `{ name, mount }` and keep
-core as a type-only dependency. Its README has to cover all four runtimes (Node, Deno, Bun,
+A person checks the rest, starting with `kind`:
+
+- `plugin`: a factory returning `{ name, mount }`, for `createApp({ plugins })`.
+- `provider` or `step`: a factory returning a base class that the app extends and decorates with
+  its own `@Provider` or `@Step`. The package applies no decorator itself.
+
+Every kind keeps core as a type-only dependency. Its README has to cover all four runtimes (Node, Deno, Bun,
 workerd) and give a reason next to each one it doesn't support.
 
 ## When it goes live
